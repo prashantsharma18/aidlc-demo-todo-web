@@ -1,0 +1,17 @@
+# AI-DLC repo settings (C04). Committed.
+[repo]
+id = "todo-web"
+planning_repo = "../todo-planning"
+standalone = false
+
+[verify]                        # the project's own checks, run by the loop
+commands = ["make test"]                   # for example ["make lint", "make test"]
+test_file = "node --test {file}"
+command_timeout_min = 30
+env_fault_rc = 75
+
+[environment]
+probes = []                     # health checks, for example ["docker info"]
+
+[toolchain]
+needs = []                      # for example ["python>=3.12", "uv"]

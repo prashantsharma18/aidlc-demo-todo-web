@@ -1,0 +1,9 @@
+# AI-DLC: personal settings and run state
+.aidlc/personal.toml
+.aidlc/custom/personal.toml
+.aidlc/policy.personal.toml
+.aidlc/runs/
+.aidlc/cache/
+
+# Test reports
+test-results/

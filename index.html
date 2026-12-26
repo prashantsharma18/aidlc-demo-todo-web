@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>To-do</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      color: #000;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      max-width: 32rem;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding-bottom: 0.25rem;
+    }
+    #add-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+    #title {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+    }
+    #add {
+      font: inherit;
+    }
+    #tools {
+      margin-top: 0.5rem;
+    }
+    #tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    #clear-done, #show-all, #show-left, #download {
+      font: inherit;
+    }
+    #tools .chosen {
+      font-weight: bold;
+    }
+    #list li[hidden] {
+      display: none;
+    }
+    #message {
+      color: #8b0000;
+    }
+    #list {
+      list-style: none;
+      padding: 0;
+    }
+    #list li {
+      margin: 0.25rem 0;
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    #list label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    #list .delete {
+      font: inherit;
+    }
+    #list .title {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    #list li.done .title {
+      color: #777;
+      text-decoration: line-through;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>To-do</h1>
+      <form id="add-form">
+        <input id="title" type="text" placeholder="What do you need to do?" aria-label="New item" autocomplete="off" disabled>
+        <button id="add" type="submit" disabled>Add</button>
+      </form>
+      <div id="tools">
+        <button id="show-all" type="button" class="chosen" aria-pressed="true" disabled>All</button>
+        <button id="show-left" type="button" aria-pressed="false" disabled>Left</button>
+        <button id="clear-done" type="button" disabled>Clear done</button>
+        <button id="download" type="button" disabled>Download</button>
+      </div>
+      <p id="left" hidden></p>
+      <p id="message" role="status" hidden></p>
+    </header>
+    <ul id="list"><li class="loading">Loading…</li></ul>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
