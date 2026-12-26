@@ -303,6 +303,7 @@ const PAGE_HELPERS = `
       (li) => li.querySelector(".title")?.textContent === title),
     ready: () => document.getElementById("add") && !document.getElementById("add").disabled,
     left: () => document.getElementById("left").hidden ? "" : document.getElementById("left").textContent,
+    done: () => document.getElementById("done").hidden ? "" : document.getElementById("done").textContent,
     message: () => document.getElementById("message").hidden ? "" : document.getElementById("message").textContent,
     add: (title) => {
       document.getElementById("title").value = title;
@@ -402,6 +403,20 @@ async function journey(page) {
   await step(page, "All to be chosen", 'document.getElementById("show-all").click()',
     'smoke.row("Book dentist").hidden === false');
   check("All shows every item again", await page.evaluate("smoke.visible()"), ["Book dentist", "Water plants"]);
+
+  // See how many are done (story 1.2, E01-REQ-06, -08): the service's number, beside "N left".
+  await waitFor('"1 done" to show', async () => (await page.evaluate("smoke.done()")) === "1 done");
+  check("the done count after the load", await page.evaluate("smoke.done()"), "1 done");
+  await step(page, '"Water plants" to be ticked',
+    'smoke.row("Water plants").querySelector("input[type=checkbox]").click()',
+    'smoke.row("Water plants").classList.contains("done") && smoke.done() === "2 done"');
+  check("nothing left after the tick", await page.evaluate("smoke.left()"), "0 left");
+  check("the done count after the tick", await page.evaluate("smoke.done()"), "2 done");
+  await step(page, '"Water plants" to be unticked',
+    'smoke.row("Water plants").querySelector("input[type=checkbox]").click()',
+    '!smoke.row("Water plants").classList.contains("done") && smoke.done() === "1 done"');
+  check("one left after the untick", await page.evaluate("smoke.left()"), "1 left");
+  check("the done count after the untick", await page.evaluate("smoke.done()"), "1 done");
 
   // Download (story 2.2, E02-REQ-11, -14): with Left chosen, todo.txt still holds the whole list.
   const downloadDir = makeTempDir("download");

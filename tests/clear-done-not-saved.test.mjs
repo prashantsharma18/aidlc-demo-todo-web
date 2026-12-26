@@ -94,6 +94,7 @@ function fakeService(clear) {
   const calls = [];
   const fetchFn = async (url, init = {}) => {
     if (url === API_URL && (init.method ?? "GET") === "GET") return jsonResponse({ items: TEN });
+    if (String(url).endsWith("/items/count")) return { ok: false, status: 404 }; // story 1.2's call, not checked here
     calls.push({ url, init });
     if (url === CLEAR_URL) return clear();
     return jsonResponse({ error: { code: "not_found", message: "x" } }, 404);

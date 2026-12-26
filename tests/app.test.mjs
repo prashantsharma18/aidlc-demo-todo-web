@@ -294,6 +294,7 @@ function fakeService({ list = THREE, adds = [] } = {}) {
   const calls = [];
   const queue = [...adds];
   const fetchFn = async (url, init) => {
+    if (String(url).endsWith("/items/count")) return { ok: false, status: 404 }; // story 1.2's call, not checked here
     calls.push({ url, init });
     if (!init || init.method === undefined) {
       if (list instanceof Error) throw list;
@@ -534,6 +535,7 @@ function tickService({ patches = [], list = THREE } = {}) {
   const calls = [];
   const queue = [...patches];
   const fetchFn = async (url, init) => {
+    if (String(url).endsWith("/items/count")) return { ok: false, status: 404 }; // story 1.2's call, not checked here
     calls.push({ url, init });
     if (!init?.method) return jsonResponse(list);
     if (init.method === "POST") {
@@ -707,6 +709,7 @@ function deleteService({ deletes = [], patches = [], list = THREE } = {}) {
   const deleteQueue = [...deletes];
   const patchQueue = [...patches];
   const fetchFn = async (url, init) => {
+    if (String(url).endsWith("/items/count")) return { ok: false, status: 404 }; // story 1.2's call, not checked here
     calls.push({ url, init });
     if (!init?.method) return jsonResponse(list);
     if (init.method === "POST") {
