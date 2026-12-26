@@ -92,3 +92,7 @@ It needs Node 26 and `python3`, and no packages.
 It exits 0 when the journey passes, 1 when a check fails, and 75 when it cannot run here (no browser, no todo-api
 checkout, or port 8000 or 8001 already in use). It stops everything it started and removes its temporary
 folders. `make test` does not run it.
+
+The pipeline (`.github/workflows/ci.yml`) runs it as the `product-check` job on every pull request and every push to
+main, with todo-api (`aidlc-demo-todo-api`, same owner) at the branch of the same name, or at its main branch when
+there is none. Any exit but 0, 75 included, fails the job.

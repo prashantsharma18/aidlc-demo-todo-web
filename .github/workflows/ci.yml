@@ -14,3 +14,44 @@ jobs:
         with:
           node-version: "26"
       - run: make test
+  product-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      API_REPO: ${{ github.repository_owner }}/aidlc-demo-todo-api
+      # The pull request's branch; on a push to main, the branch pushed.
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      # todo-api (public, so no key) at the branch of the same name, else at its main branch.
+      - name: Pick the todo-api ref
+        run: |
+          status=0
+          git ls-remote --exit-code --heads "https://github.com/${API_REPO}.git" "refs/heads/${BRANCH}" > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "API_REF=${BRANCH}" >> "$GITHUB_ENV"
+          elif [ "$status" -eq 2 ]; then
+            echo "API_REF=main" >> "$GITHUB_ENV"
+          else
+            echo "Could not read ${API_REPO} (git ls-remote exit ${status})" >&2
+            exit "$status"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.API_REPO }}
+          ref: ${{ env.API_REF }}
+          path: todo-api
+      # The runner's Chrome, started without its own sandbox (the runner's user may not create one).
+      - name: Make the browser command
+        run: |
+          printf '#!/bin/sh\nexec google-chrome --no-sandbox "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          echo "SMOKE_BROWSER=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
+      # Any exit but 0 fails the job, 75 ("cannot run here") included.
+      - name: Run the product check
+        run: node smoke/smoke.mjs
+        env:
+          AIDLC_REPO_TODO_API: ${{ github.workspace }}/todo-api
