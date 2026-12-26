@@ -106,6 +106,7 @@ function fakeService({ items, list = () => jsonResponse({ items }), handle = () 
   const calls = [];
   const fetchFn = async (url, init = {}) => {
     if (url === API_URL && (init.method ?? "GET") === "GET") return list();
+    if (String(url).endsWith("/items/count")) return { ok: false, status: 404 }; // story 1.2's call, not checked here
     calls.push({ url, init });
     const answer = await handle(url, init);
     if (answer !== undefined) return answer;

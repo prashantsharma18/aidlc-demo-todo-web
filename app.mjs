@@ -4,6 +4,9 @@ export const VERSION = "0.1.0";
 // The service's list and add call (AD-2).
 export const API_URL = "http://127.0.0.1:8000/items";
 
+// The service's counts of items left and done (story 1.2).
+export const COUNT_URL = `${API_URL}/count`;
+
 // The service's whole list as plain text (story 2.1), and the name the saved file gets (E02-REQ-14).
 export const TEXT_URL = `${API_URL}.txt`;
 export const DOWNLOAD_NAME = "todo.txt";
@@ -20,6 +23,7 @@ export const MESSAGES = Object.freeze({
   couldntGiveList: "The to-do service couldn't give the list. Try again.",
   delete: "Delete",
   left: "left",
+  done: "done",
   empty: "Nothing to do yet.",
   emptyLeft: "Nothing left to do.",
 });
@@ -59,6 +63,24 @@ export async function loadList(fetchFn) {
     const body = await response.json();
     if (!isItemList(body)) return { message: MESSAGES.couldntRead };
     return { items: body.items };
+  } catch {
+    return { message: MESSAGES.couldntRead };
+  }
+}
+
+// Asks the service how many items are left and done. Resolves to {counts: {left, done}} or {message}; never
+// rejects. Valid only if both numbers are whole numbers of 0 or more. The page shows the service's done number
+// and never counts done rows itself (AD-1).
+export async function loadCounts(fetchFn) {
+  try {
+    const response = await fetchFn(COUNT_URL);
+    if (!response.ok) return { message: MESSAGES.couldntRead };
+    const body = await response.json();
+    const valid = (n) => Number.isInteger(n) && n >= 0;
+    if (body === null || typeof body !== "object" || !valid(body.left) || !valid(body.done)) {
+      return { message: MESSAGES.couldntRead };
+    }
+    return { counts: { left: body.left, done: body.done } };
   } catch {
     return { message: MESSAGES.couldntRead };
   }
@@ -395,6 +417,27 @@ export async function startPage(doc, fetchFn, confirmFn = () => false, saveFn = 
   allButton?.addEventListener("click", () => choose("all"));
   leftButton?.addEventListener("click", () => choose("left"));
 
+  // "N done" is the service's number, shown beside "N left". Hidden and empty when the counts cannot be read or
+  // the list is not shown; no message either way. An answer older than the latest request is ignored.
+  const doneEl = doc.getElementById("done");
+  let countRequest = 0;
+  function hideDone() {
+    if (!doneEl) return;
+    doneEl.textContent = "";
+    doneEl.hidden = true;
+  }
+  async function refreshDone() {
+    const mine = ++countRequest;
+    const result = await loadCounts(fetchFn);
+    if (mine !== countRequest || !doneEl) return;
+    if (result.counts) {
+      doneEl.textContent = `${result.counts.done} ${MESSAGES.done}`;
+      doneEl.hidden = false;
+    } else {
+      hideDone();
+    }
+  }
+
   function afterClear(step) {
     if (clearing) reapply.push(step);
   }
@@ -471,6 +514,8 @@ export async function startPage(doc, fetchFn, confirmFn = () => false, saveFn = 
       afterClear(() => showTick(currentRow(doc, row.id)));
       showTick(shownRow);
       showCount(doc);
+      refreshClearDone();
+      await refreshDone();
     } else {
       shownRow.box.checked = shownRow.li.className === "done";
       setMessage(doc, result.message);
@@ -495,6 +540,8 @@ export async function startPage(doc, fetchFn, confirmFn = () => false, saveFn = 
       row.li.remove();
       removeShown();
       showCount(doc);
+      refreshClearDone();
+      await refreshDone();
     } else {
       setRowEnabled(currentRow(doc, row.id) ?? row, true);
       setMessage(doc, result.message);
@@ -538,6 +585,8 @@ export async function startPage(doc, fetchFn, confirmFn = () => false, saveFn = 
         if (pending) setRowEnabled(pending, false);
       }
       showCount(doc);
+      refreshClearDone();
+      await refreshDone();
     } else {
       // A failed clear changed nothing: the shown rows already have every change saved meanwhile.
       setMessage(doc, result.message);
@@ -562,6 +611,8 @@ export async function startPage(doc, fetchFn, confirmFn = () => false, saveFn = 
   }
   refreshClearDone();
   refreshChoice();
+  if (state.items) await refreshDone();
+  else hideDone();
 }
 
 if (globalThis.document) {

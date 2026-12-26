@@ -47,6 +47,15 @@
     #tools .chosen {
       font-weight: bold;
     }
+    #left, #done {
+      display: inline;
+    }
+    #left {
+      margin-right: 0.5rem;
+    }
+    #left[hidden], #done[hidden] {
+      display: none;
+    }
     #list li[hidden] {
       display: none;
     }
@@ -98,7 +107,7 @@
         <button id="clear-done" type="button" disabled>Clear done</button>
         <button id="download" type="button" disabled>Download</button>
       </div>
-      <p id="left" hidden></p>
+      <p id="left" hidden></p> <span id="done" hidden></span>
       <p id="message" role="status" hidden></p>
     </header>
     <ul id="list"><li class="loading">Loading…</li></ul>
